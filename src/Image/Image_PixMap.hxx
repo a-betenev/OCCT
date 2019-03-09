@@ -264,7 +264,7 @@ public: //! @name low-level API for batch-processing (pixels reading / compariso
   //! Setup scanlines order in memory - top-down or bottom-up.
   //! Drawers should explicitly specify this value if current state IsTopDown() was ignored!
   //! @param theIsTopDown top-down flag
-  void SetTopDown (const bool theIsTopDown) { myData.SetTopDown (theIsTopDown); }
+  virtual void SetTopDown (bool theIsTopDown) { myData.SetTopDown (theIsTopDown); }
 
   //! Returns +1 if scanlines ordered in Top->Down order in memory and -1 otherwise.
   //! @return scanline increment for Top->Down iteration
