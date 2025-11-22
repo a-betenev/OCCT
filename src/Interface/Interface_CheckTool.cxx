@@ -46,14 +46,6 @@ static void raisecheck (Standard_Failure& theException,Handle(Interface_Check)& 
   sprintf (mess,"** Exception Raised during Check : %s **",
 	   theException.DynamicType()->Name());
   ach->AddFail(mess);
-#ifdef _WIN32
-  if (theException.IsKind(STANDARD_TYPE(OSD_Exception))) {
-#else
-  if (theException.IsKind(STANDARD_TYPE(OSD_Signal))) {
-#endif
-    theException.SetMessageString("System Signal received, check interrupt");
-    throw theException;
-  }
 }
 
 

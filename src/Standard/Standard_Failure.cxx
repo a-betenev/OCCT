@@ -88,8 +88,7 @@ void Standard_Failure::StringRef::deallocate_message (Standard_Failure::StringRe
 // purpose  :
 // =======================================================================
 Standard_Failure::Standard_Failure()
-: myMessage (NULL),
-  myStackTrace (NULL)
+: myStackTrace (NULL)
 {
   const Standard_Integer aStackLength = Standard_Failure_DefaultStackTraceLength;
   if (aStackLength > 0)
@@ -112,10 +111,9 @@ Standard_Failure::Standard_Failure()
 // purpose  :
 // =======================================================================
 Standard_Failure::Standard_Failure (const Standard_CString theDesc)
-: myMessage (NULL),
+: std::exception(theDesc),
   myStackTrace (NULL)
 {
-  myMessage = StringRef::allocate_message (theDesc);
   const Standard_Integer aStackLength = Standard_Failure_DefaultStackTraceLength;
   if (aStackLength > 0)
   {
@@ -136,10 +134,9 @@ Standard_Failure::Standard_Failure (const Standard_CString theDesc)
 // =======================================================================
 Standard_Failure::Standard_Failure (const Standard_CString theDesc,
                                     const Standard_CString theStackTrace)
-: myMessage (NULL),
+: std::exception(theDesc),
   myStackTrace (NULL)
 {
-  myMessage = StringRef::allocate_message (theDesc);
   myStackTrace = StringRef::allocate_message (theStackTrace);
 }
 
@@ -149,10 +146,9 @@ Standard_Failure::Standard_Failure (const Standard_CString theDesc,
 // =======================================================================
 Standard_Failure::Standard_Failure (const Standard_Failure& theFailure)
 : Standard_Transient (theFailure),
-  myMessage (NULL),
+  std::exception(theFailure),
   myStackTrace (NULL)
 {
-  myMessage    = StringRef::copy_message (theFailure.myMessage);
   myStackTrace = StringRef::copy_message (theFailure.myStackTrace);
 }
 
@@ -162,7 +158,6 @@ Standard_Failure::Standard_Failure (const Standard_Failure& theFailure)
 // =======================================================================
 Standard_Failure::~Standard_Failure()
 {
-  StringRef::deallocate_message (myMessage);
   StringRef::deallocate_message (myStackTrace);
 }
 
@@ -172,24 +167,7 @@ Standard_Failure::~Standard_Failure()
 // =======================================================================
 Standard_CString Standard_Failure::GetMessageString() const
 {
-  return myMessage != NULL
-       ? myMessage->GetMessage()
-       : "";
-}
-
-// =======================================================================
-// function : SetMessageString
-// purpose  :
-// =======================================================================
-void Standard_Failure::SetMessageString (const Standard_CString theDesc)
-{
-  if (theDesc == GetMessageString())
-  {
-    return;
-  }
-
-  StringRef::deallocate_message (myMessage);
-  myMessage = StringRef::allocate_message (theDesc);
+  return what();
 }
 
 // =======================================================================
@@ -224,8 +202,8 @@ void Standard_Failure::SetStackString (const Standard_CString theStack)
 // =======================================================================
 void Standard_Failure::Raise (const Standard_CString theDesc)
 { 
-  Handle(Standard_Failure) aFailure = new Standard_Failure();
-  aFailure->Reraise (theDesc);
+  Handle(Standard_Failure) aFailure = new Standard_Failure(theDesc);
+  aFailure->Reraise();
 }
 
 // =======================================================================
@@ -234,28 +212,8 @@ void Standard_Failure::Raise (const Standard_CString theDesc)
 // =======================================================================
 void Standard_Failure::Raise (const Standard_SStream& theReason)
 { 
-  Handle(Standard_Failure) aFailure = new Standard_Failure();
-  aFailure->Reraise (theReason);
-}
-
-// =======================================================================
-// function : Reraise
-// purpose  :
-// =======================================================================
-void Standard_Failure::Reraise (const Standard_CString theDesc)
-{
-  SetMessageString (theDesc);
-  Reraise();
-}
-
-// =======================================================================
-// function : Reraise
-// purpose  :
-// =======================================================================
-void Standard_Failure::Reraise (const Standard_SStream& theReason)
-{
-  SetMessageString (theReason.str().c_str());
-  Reraise();
+  Handle(Standard_Failure) aFailure = new Standard_Failure(theReason.str().c_str());
+  aFailure->Reraise();
 }
 
 // =======================================================================
@@ -264,7 +222,7 @@ void Standard_Failure::Reraise (const Standard_SStream& theReason)
 // =======================================================================
 void Standard_Failure::Reraise()
 {
-  Throw();
+  throw *this;
 }
 
 // =======================================================================
@@ -277,17 +235,8 @@ void Standard_Failure::Jump()
   Standard_ErrorHandler::Error (this);
   Standard_ErrorHandler::Abort (this);
 #else
-  Throw();
-#endif
-}
-
-// =======================================================================
-// function : Throw
-// purpose  :
-// =======================================================================
-void Standard_Failure::Throw() const
-{
   throw *this;
+#endif
 }
 
 // =======================================================================
@@ -296,7 +245,7 @@ void Standard_Failure::Throw() const
 // =======================================================================
 void Standard_Failure::Print (Standard_OStream& theStream) const
 {
-  if (myMessage != NULL)
+  if (what() != NULL)
   {
     theStream << DynamicType() << ": " << GetMessageString();
   }

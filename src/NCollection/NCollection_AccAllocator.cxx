@@ -14,8 +14,6 @@
 // commercial license or contractual agreement.
 
 #include <NCollection_AccAllocator.hxx>
-#include <Standard_OutOfMemory.hxx>
-
 
 IMPLEMENT_STANDARD_RTTIEXT(NCollection_AccAllocator,NCollection_BaseAllocator)
 

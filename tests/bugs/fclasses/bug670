@@ -5,6 +5,9 @@ puts ""
 
 pload QAcommands
 
+puts "REQUIRED ALL: Caught successfully \\(empty message\\)"
+puts "REQUIRED ALL: Caught successfully \\(as std::exception\\)"
+
 # Check that exception is handled and does not kill DRAWEXE (TEST COMPLETED)
 OCC670
 

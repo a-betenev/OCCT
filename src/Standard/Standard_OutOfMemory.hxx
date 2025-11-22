@@ -46,8 +46,6 @@ DEFINE_STANDARD_HANDLE(Standard_OutOfMemory, Standard_ProgramError)
 
 class Standard_OutOfMemory : public Standard_ProgramError
 {
-  Standard_EXPORT void Throw () const Standard_OVERRIDE;
-
 public:
 
   //! Constructor is kept public for backward compatibility
@@ -57,7 +55,10 @@ public:
   Standard_EXPORT Standard_CString GetMessageString() const Standard_OVERRIDE;
   
   //! Sets error message
-  Standard_EXPORT void SetMessageString (const Standard_CString aMessage) Standard_OVERRIDE;
+  Standard_EXPORT void SetMessageString (const Standard_CString aMessage);
+
+  //! Redefine method what() inherited from std::exception
+  Standard_EXPORT const char* what() const Standard_OVERRIDE;
 
   //! Raises exception with specified message string
   Standard_EXPORT static void Raise(const Standard_CString theMessage = "");

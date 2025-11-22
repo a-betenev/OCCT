@@ -44,7 +44,17 @@ Standard_CString Standard_OutOfMemory::GetMessageString() const
 {
   return myBuffer;
 }
-  
+
+//=======================================================================
+//function : what
+//purpose  :
+//=======================================================================
+
+const char* Standard_OutOfMemory::what() const
+{
+  return myBuffer;
+}
+
 //=======================================================================
 //function : SetMessageString
 //purpose  :
@@ -101,14 +111,4 @@ Handle(Standard_OutOfMemory) Standard_OutOfMemory::NewInstance (Standard_CString
   anOutOfMemInstance->SetMessageString (theMessage);
   anOutOfMemInstance->SetStackString (theStackTrace);
   return anOutOfMemInstance;
-}
-
-//=======================================================================
-//function : Throw
-//purpose  :
-//=======================================================================
-
-void Standard_OutOfMemory::Throw () const
-{
-  throw *this;
 }

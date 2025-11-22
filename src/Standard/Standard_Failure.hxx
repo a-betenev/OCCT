@@ -24,10 +24,12 @@
 #include <Standard_OStream.hxx>
 #include <Standard_SStream.hxx>
 
+#include <exception>
+
 DEFINE_STANDARD_HANDLE(Standard_Failure, Standard_Transient)
 
 //! Forms the root of the entire exception hierarchy.
-class Standard_Failure : public Standard_Transient
+class Standard_Failure : public Standard_Transient, public std::exception
 {
 public:
 
@@ -61,22 +63,15 @@ public:
   //! Returns error message
   Standard_EXPORT virtual Standard_CString GetMessageString() const;
   
-  //! Sets error message
-  Standard_EXPORT virtual void SetMessageString (const Standard_CString theMessage);
-
   //! Returns the stack trace string
   Standard_EXPORT virtual Standard_CString GetStackString() const;
 
   //! Sets the stack trace string
   Standard_EXPORT virtual void SetStackString (const Standard_CString theStack);
 
+  //! Throws exception
   Standard_EXPORT void Reraise();
   
-  Standard_EXPORT void Reraise (const Standard_CString aMessage);
-  
-  //! Reraises a caught exception and changes its error message.
-  Standard_EXPORT void Reraise (const Standard_SStream& aReason);
-
 public:
 
   //! Raises an exception of type "Failure" and associates
@@ -116,14 +111,6 @@ public:
 
   DEFINE_STANDARD_RTTIEXT(Standard_Failure,Standard_Transient)
 
-protected:
-
-  //! Used only if standard C++ exceptions are used.
-  //! Throws exception of the same type as this by C++ throw,
-  //! and stores current object as last thrown exception,
-  //! to be accessible by method Caught()
-  Standard_EXPORT virtual void Throw() const;
-
 private:
 
   //! Reference-counted string,
@@ -149,9 +136,7 @@ private:
 
 private:
 
-  StringRef* myMessage;
   StringRef* myStackTrace;
-
 };
 
 // =======================================================================

@@ -29,19 +29,18 @@
 #define DEFINE_STANDARD_EXCEPTION(C1,C2) \
  \
 class C1 : public C2 { \
-  void Throw () const Standard_OVERRIDE { throw *this; } \
 public: \
   C1() : C2() {} \
   C1(Standard_CString theMessage) : C2(theMessage) {} \
   C1(Standard_CString theMessage, Standard_CString theStackTrace) \
   : C2 (theMessage, theStackTrace) {} \
   static void Raise(const Standard_CString theMessage = "") { \
-    Handle(C1) _E = new C1; \
-    _E->Reraise(theMessage); \
+    Handle(C1) _E = new C1(theMessage); \
+    _E->Reraise(); \
   } \
   static void Raise(Standard_SStream& theMessage) { \
-    Handle(C1) _E = new C1; \
-    _E->Reraise (theMessage); \
+    Handle(C1) _E = new C1(theMessage.str().c_str()); \
+    _E->Reraise (); \
   } \
   static Handle(C1) NewInstance(Standard_CString theMessage = "") { return new C1(theMessage); } \
   static Handle(C1) NewInstance(Standard_CString theMessage, Standard_CString theStackTrace) { return new C1(theMessage, theStackTrace); } \

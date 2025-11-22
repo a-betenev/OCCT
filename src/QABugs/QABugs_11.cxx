@@ -1487,9 +1487,21 @@ static Standard_Integer OCC670 (Draw_Interpretor& di, Standard_Integer argc, con
     throw Standard_OutOfRange();
   }
   catch (Standard_Failure const& anException) {
-    std::cout << "Caught successfully: ";
+    std::cout << "Caught successfully (empty message): ";
     std::cout << anException << std::endl;
   }
+
+  // check that OCCT exception can be handled as std::exception
+  NCollection_DataMap<int, int> aMap;
+  try {
+    aMap(11);
+    std::cout << "Error: exception is not thrown" << std::endl;
+  }
+  catch (const std::exception& anException) {
+    std::cout << "Caught successfully (as std::exception): ";
+    std::cout << anException.what() << std::endl;
+  }
+
   return 0;
 }
 
